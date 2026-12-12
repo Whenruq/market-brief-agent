@@ -172,7 +172,7 @@
       "enable_vision_input": false,
       "http_connection_reuse_enabled": true,
       "max_tokens": 2048,
-      "model": "baidu/ernie-5.5-flash-preview:free",
+      "model": "meta/muse-ember-1.1:free",
       "temperature": 0.2,
       "timeout_seconds": 60,
       "tool_call_strategy": "hybrid"

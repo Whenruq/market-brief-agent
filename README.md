@@ -9,8 +9,10 @@ Built for Cortensor Hackathon #5 with the OpenMinion 0.1 SDK.
 
 ## What it does
 
-Three read-only tools, all hitting the public CoinGecko API (no key, no
-account):
+Three read-only tools, all hitting the public CoinGecko API by default
+(no key, no account). If you set `COINGECKO_API_KEY` (Pro/Analyst) or
+`COINGECKO_DEMO_API_KEY` (free Demo) in the environment, the same tools
+use your key for higher rate limits; keys are never stored in this repo:
 
 - `get_coin_price` — USD price and 24h change for one coin. Tickers
   work (`BTC`, `SOL`, `ETH`) as well as CoinGecko ids.
@@ -42,7 +44,7 @@ OpenRouter credential as a short-lived surrogate instead of a static
 key. It fetches the surrogate at launch, sets `OPENROUTER_API_KEY`
 for the agent process only, and never prints or stores it.
 
-The model is pinned to `baidu/ernie-5.5-flash-preview:free` in
+The model is pinned to `meta/muse-ember-1.1:free` in
 `.openminion/agents.json` and in `market_brief/agent.py`, so the
 default provider preset can never silently point the run at a paid
 model. You can pass `--model` to try another free OpenRouter model.
@@ -102,7 +104,10 @@ Full transcripts from the test runs are in
 
 - CoinGecko's free public API is rate limited, so back-to-back
   questions can occasionally return a missing 24h change. The price
-  tool falls back to the markets endpoint in that case.
+  tool falls back to the markets endpoint in that case. Setting your
+  own Demo or Pro/Analyst key (see above) raises the limit. On
+  2026-12-12 the public-path numbers were cross-checked against
+  CoinGecko Analyst (Pro API) data and agreed.
 - The free OpenRouter tier allows 50 requests a day, which is plenty
   for building and demoing, but not for heavy use.
 - Prices are a point-in-time read. The agent says when the numbers

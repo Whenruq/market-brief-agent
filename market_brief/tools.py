@@ -1,15 +1,20 @@
 """Read-only market-data tools for the Market Brief Agent.
 
-Every tool talks to the public CoinGecko API (no key, no account) and
-returns a short JSON string the model quotes from. Tools print one line to
-stderr when they run, so a terminal demo shows exactly which live data
-the answer is built on.
+By default every tool talks to the public CoinGecko API (no key, no
+account) and returns a short JSON string the model quotes from. If the
+operator sets COINGECKO_API_KEY (a Pro/Analyst key) or
+COINGECKO_DEMO_API_KEY (a free Demo key) in the environment, the same
+tools use that key for higher rate limits. Keys are read from the
+environment at call time only and are never stored in this repo.
+Tools print one line to stderr when they run, so a terminal demo shows
+exactly which live data the answer is built on.
 """
 
 from __future__ import annotations
 
 import datetime
 import json
+import os
 import sys
 import urllib.error
 import urllib.parse
@@ -18,6 +23,7 @@ import urllib.request
 from openminion import tool
 
 BASE_URL = "https://api.coingecko.com/api/v3"
+PRO_BASE_URL = "https://pro-api.coingecko.com/api/v3"
 USER_AGENT = "market-brief-agent/0.1 (cortensor-hackathon-5)"
 TIMEOUT_SECONDS = 20
 
@@ -50,9 +56,29 @@ SYMBOL_TO_ID = {
 }
 
 
+def _endpoint() -> tuple[str, dict[str, str]]:
+    """Pick base URL and auth header from the environment.
+
+    A Pro/Analyst key (COINGECKO_API_KEY) goes to pro-api.coingecko.com
+    with x-cg-pro-api-key; a free Demo key (COINGECKO_DEMO_API_KEY)
+    stays on api.coingecko.com with x-cg-demo-api-key. With neither
+    set, requests are public and unauthenticated.
+    """
+    headers = {"User-Agent": USER_AGENT}
+    pro_key = os.environ.get("COINGECKO_API_KEY", "").strip()
+    if pro_key:
+        headers["x-cg-pro-api-key"] = pro_key
+        return PRO_BASE_URL, headers
+    demo_key = os.environ.get("COINGECKO_DEMO_API_KEY", "").strip()
+    if demo_key:
+        headers["x-cg-demo-api-key"] = demo_key
+    return BASE_URL, headers
+
+
 def _fetch(path: str, params: dict[str, str]) -> dict:
-    url = BASE_URL + path + "?" + urllib.parse.urlencode(params)
-    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    base_url, headers = _endpoint()
+    url = base_url + path + "?" + urllib.parse.urlencode(params)
+    request = urllib.request.Request(url, headers=headers)
     try:
         with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:
             return json.load(response)

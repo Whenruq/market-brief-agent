@@ -26,9 +26,8 @@ from market_brief.tools import get_coin_price, get_market_overview, get_top_move
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 CONFIG_PATH = str(PROJECT_DIR / ".openminion" / "agents.json")
 
-DEFAULT_MODEL = "baidu/ernie-5.5-flash-preview:free"
+DEFAULT_MODEL = "meta/muse-ember-1.1:free"
 FALLBACK_MODELS = [
-    "particle-ai/particle-1:free",
     "stealth/tinsel-alpha",
 ]
 
